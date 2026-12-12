@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 230" role="img" aria-labelledby="logoTitle logoDesc">
+  <title id="logoTitle">LUNARA HOTEL</title>
+  <desc id="logoDesc">Editable gold wordmark with a lotus emblem, transparent background.</desc>
+  <!-- BACKGROUND: Transparent by default. No rectangle needed. -->
+  <defs>
+    <!-- Change these stop colors to customize the gold -->
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b47b30"/>
+      <stop offset="45%" stop-color="#f7e39a"/>
+      <stop offset="100%" stop-color="#bd8b41"/>
+    </linearGradient>
+  </defs>
+  <!-- TEXT: Change LUNARA or HOTEL here; font-size/letter-spacing are editable -->
+  <text x="30" y="142" fill="url(#gold)" font-family="Georgia, 'Times New Roman', serif" font-size="89" letter-spacing="8">LUNARA</text>
+  <!-- LOTUS: Change the paths or stroke-width to edit the flower -->
+  <g transform="translate(580 114)" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 64 C-35 31 -29 -22 0 -65 C29 -22 35 31 0 64Z"/>
+    <path d="M-2 63 C-57 51 -82 5 -65 -38 C-27 -31 -7 4 -2 63Z"/>
+    <path d="M2 63 C57 51 82 5 65 -38 C27 -31 7 4 2 63Z"/>
+    <path d="M-2 65 C-56 77 -99 53 -110 19 C-75 -9 -31 14 -2 65Z"/>
+    <path d="M2 65 C56 77 99 53 110 19 C75 -9 31 14 2 65Z"/>
+    <path d="M-75 66 Q0 105 75 66"/>
+  </g>
+  <text x="713" y="142" fill="url(#gold)" font-family="Georgia, 'Times New Roman', serif" font-size="89" letter-spacing="8">HOTEL</text>
+</svg>

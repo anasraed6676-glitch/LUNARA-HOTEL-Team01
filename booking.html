@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="description" content="Register and make a demo reservation at Lunara Hotel.">
+
+    <title>Lunara Hotel | Booking & Registration</title>
+
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
+</head>
+
+<body data-page="booking">
+
+    <!-- Header -->
+    <header class="site-header">
+
+        <div class="container nav-wrap">
+
+            <a class="brand" href="index.html">
+                <img src="assets/logo.svg" alt="Lunara Hotel">
+            </a>
+
+            <button
+                class="menu-toggle"
+                type="button"
+                aria-label="Open menu"
+                aria-expanded="false">
+                ☰
+            </button>
+
+            <nav class="main-nav" aria-label="Main navigation">
+
+                <a href="index.html">Home</a>
+
+                <a href="offers.html">Offers & Packages</a>
+
+                <a class="active" href="booking.html">Booking</a>
+
+                <a href="facilities.html">Facilities</a>
+            </nav>
+
+            <a class="nav-cta" href="offers.html">
+                Explore Packages <span>→</span>
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- Main Content -->
+    <main>
+
+        <!-- Hero Section -->
+        <section class="page-hero booking-hero">
+
+            <div class="hero-shade"></div>
+
+            <div class="container page-hero-content">
+
+                <p class="eyebrow light">
+                    RESERVE YOUR ESCAPE
+                </p>
+
+                <h1>
+                    Your Journey Starts <em>Here</em>
+                </h1>
+
+                <p>
+                    Create an account first, choose your stay details,
+                    and confirm your demo booking.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Booking Section -->
+        <section class="section booking-section">
+
+            <div class="container">
+
+
+                <!-- Booking Steps -->
+                <div class="booking-steps" aria-label="Booking steps">
+
+                    <div class="step is-current" id="step-register">
+                        <span>1</span> Register
+                    </div>
+
+                    <div class="step-line"></div>
+
+                    <div class="step" id="step-reserve">
+                        <span>2</span> Booking Details
+                    </div>
+
+                    <div class="step-line"></div>
+
+                    <div class="step" id="step-confirm">
+                        <span>3</span> Confirmation
+                    </div>
+
+                </div>
+
+
+                <!-- Registration Panel -->
+                <div id="register-panel" class="form-panel">
+
+                    <div class="panel-top">
+
+                        <p class="eyebrow">
+                            STEP ONE
+                        </p>
+
+                        <h2 id="register-heading">
+                            Create an <em>Account</em>
+                        </h2>
+
+                        <p>
+                            Please enter your details before making a reservation.
+                        </p>
+
+                    </div>
+
+
+                    <!-- Registration Form -->
+                    <form id="register-form" class="form-grid">
+
+
+                        <div class="field">
+
+                            <label for="reg-name">
+                                Full Name *
+                            </label>
+
+                            <input
+                                id="reg-name"
+                                name="name"
+                                type="text"
+                                placeholder="e.g., Alex Smith"
+                                minlength="3"
+                                maxlength="70"
+                                autocomplete="name"
+                                required>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="reg-email">
+                                Email Address *
+                            </label>
+
+                            <input
+                                id="reg-email"
+                                name="email"
+                                type="email"
+                                placeholder="name@example.com"
+                                autocomplete="email"
+                                required>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="reg-phone">
+                                Phone Number *
+                            </label>
+
+                            <input
+                                id="reg-phone"
+                                name="phone"
+                                type="tel"
+                                placeholder="0791234567"
+                                pattern="[+]?[0-9\s-]{8,18}"
+                                autocomplete="tel"
+                                required>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="reg-password">
+                                Password *
+                            </label>
+
+                            <input
+                                id="reg-password"
+                                name="password"
+                                type="password"
+                                placeholder="At least 8 characters"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required>
+
+                        </div>
+
+
+                        <div class="field field-full">
+
+                            <label for="reg-confirm">
+                                Confirm Password *
+                            </label>
+
+                            <input
+                                id="reg-confirm"
+                                name="confirm"
+                                type="password"
+                                placeholder="Re-enter your password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required>
+
+                        </div>
+
+
+                        <p
+                            id="register-error"
+                            class="form-error field-full"
+                            role="alert"
+                            hidden>
+                        </p>
+
+
+                        <div class="field-full">
+
+                            <button
+                                class="btn btn-gold btn-wide"
+                                type="submit">
+                                Register & Continue →
+                            </button>
+
+                        </div>
+
+
+                        <p class="helper field-full">
+                            Note: Use fictional details for this educational demo. Registration is saved to the local server JSON file.
+                        </p>
+
+                    </form>
+
+                    <form id="login-form" class="form-grid" hidden>
+                        <div class="field">
+                            <label for="login-email">Email Address *</label>
+                            <input type="email" id="login-email" autocomplete="email" required>
+                        </div>
+                        <div class="field">
+                            <label for="login-password">Password *</label>
+                            <input type="password" id="login-password" autocomplete="current-password" required>
+                        </div>
+                        <p id="login-error" class="form-error field-full" role="alert" hidden></p>
+                        <div class="field-full">
+                            <button type="submit" class="btn btn-gold btn-wide">Sign In & Continue →</button>
+                        </div>
+                    </form>
+                    <button type="button" id="show-login" class="change-account">Already registered? Sign in</button>
+                    <button type="button" id="show-register" class="change-account" hidden>New guest? Create an account</button>
+
+
+                </div>
+
+
+                <!-- Booking Details Panel -->
+                <div id="booking-panel" class="booking-layout" hidden>
+
+
+                    <!-- Booking Form -->
+                    <div class="form-panel">
+
+                        <div class="panel-top">
+
+                            <p class="eyebrow">
+                                STEP TWO
+                            </p>
+
+                            <h2>
+                                Your Stay <em>Details</em>
+                            </h2>
+
+                            <p id="welcome-message"></p>
+
+                        </div>
+
+
+                        <form id="booking-form" class="form-grid">
+
+
+                            <!-- Package Selection -->
+                            <div class="field field-full">
+
+                                <label for="book-package">
+                                    Select Package *
+                                </label>
+
+                                <select
+                                    id="book-package"
+                                    name="package"
+                                    required>
+
+                                    <option value="relax">
+                                        Relax Package — 85 JOD / night
+                                    </option>
+
+                                    <option value="romance">
+                                        Romance Package — 145 JOD / night
+                                    </option>
+
+                                    <option value="family">
+                                        Family Package — 190 JOD / night
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- Check-in -->
+                            <div class="field">
+
+                                <label for="check-in">
+                                    Check-in Date *
+                                </label>
+
+                                <input
+                                    id="check-in"
+                                    type="date"
+                                    required>
+
+                            </div>
+
+
+                            <!-- Check-out -->
+                            <div class="field">
+
+                                <label for="check-out">
+                                    Check-out Date *
+                                </label>
+
+                                <input
+                                    id="check-out"
+                                    type="date"
+                                    required>
+
+                            </div>
+
+
+                            <!-- Number of Guests -->
+                            <div class="field">
+
+                                <label for="guest-count">
+                                    Number of Guests *
+                                </label>
+
+                                <select id="guest-count" required>
+
+                                    <option value="1">
+                                        1 Guest
+                                    </option>
+
+                                    <option value="2" selected>
+                                        2 Guests
+                                    </option>
+
+                                    <option value="3">
+                                        3 Guests
+                                    </option>
+
+                                    <option value="4">
+                                        4 Guests
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- Number of Rooms -->
+                            <div class="field">
+
+                                <label for="room-count">
+                                    Number of Rooms *
+                                </label>
+
+                                <select id="room-count" required>
+
+                                    <option value="1">
+                                        1 Room
+                                    </option>
+
+                                    <option value="2">
+                                        2 Rooms
+                                    </option>
+
+                                    <option value="3">
+                                        3 Rooms
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- Preferred Room Floor -->
+                            <div class="field">
+                                <label for="room-floor">
+                                    Preferred Floor (Optional)
+                                </label>
+
+                                <select id="room-floor" name="floor">
+                                    <option value="" data-price="0" selected>No floor preference — 0 JOD</option>
+                                    <option value="1" data-price="0">1st Floor — 0 JOD / night</option>
+                                    <option value="2" data-price="5">2nd Floor — +5 JOD / room / night</option>
+                                    <option value="3" data-price="10">3rd Floor — +10 JOD / room / night</option>
+                                    <option value="4" data-price="15">4th Floor — +15 JOD / room / night</option>
+                                    <option value="5" data-price="20">5th Floor — +20 JOD / room / night</option>
+                                </select>
+                                <small class="field-note">A floor preference adds a charge only when you select a floor. No selection costs 0 JOD.</small>
+                            </div>
+
+                            <!-- Room View -->
+                            <div class="field">
+                                <label for="room-view">
+                                    Room View *
+                                </label>
+
+                                <select id="room-view" name="view" required>
+                                    <option value="none" data-price="0">No View — 0 JOD</option>
+                                    <option value="garden" data-price="10">Garden View — +10 JOD / room / night</option>
+                                    <option value="city" data-price="15">City View — +15 JOD / room / night</option>
+                                    <option value="sea" data-price="25">Sea View — +25 JOD / room / night</option>
+                                </select>
+                            </div>
+
+                            <!-- Special Requests -->
+                            <div class="field field-full">
+
+                                <label for="special-requests">
+                                    Special Requests (Optional)
+                                </label>
+
+                                <textarea
+                                    id="special-requests"
+                                    rows="4"
+                                    maxlength="400"
+                                    placeholder="Any special requests for your stay?">
+                                </textarea>
+
+                            </div>
+
+
+                            <!-- Booking Error -->
+                            <p
+                                class="form-error field-full"
+                                id="booking-error"
+                                role="alert"
+                                hidden>
+                            </p>
+
+
+                            <!-- Submit Button -->
+                            <div class="field-full">
+
+                                <button
+                                    class="btn btn-gold btn-wide"
+                                    type="submit">
+                                    Confirm Demo Booking →
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- Booking Summary -->
+                    <aside class="summary-card">
+
+                        <h3>Booking Summary</h3>
+
+
+                        <div class="summary-row">
+
+                            <span>Package</span>
+
+                            <b id="summary-package">
+                                Relax Package
+                            </b>
+
+                        </div>
+
+
+                        <div class="summary-row">
+
+                            <span>Nightly Rate</span>
+
+                            <b id="summary-night-price">
+                                85 JOD
+                            </b>
+
+                        </div>
+
+
+                        <div class="summary-row">
+
+                            <span>Nights</span>
+
+                            <b id="summary-nights">
+                                —
+                            </b>
+
+                        </div>
+
+
+                        <div class="summary-row">
+                            <span>Rooms</span>
+                            <b id="summary-rooms">1</b>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Floor</span>
+                            <b id="summary-floor">No preference</b>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Floor Charge</span>
+                            <b id="summary-floor-charge">0 JOD</b>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Room View</span>
+                            <b id="summary-view">No View</b>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>View Charge</span>
+                            <b id="summary-view-charge">0 JOD</b>
+                        </div>
+
+                        <div class="summary-total">
+
+                            <span>Estimated Total</span>
+
+                            <strong id="summary-total">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <p>
+                            Sample prices only. No actual payment
+                            or room availability check takes place.
+                        </p>
+
+
+                        <button class="change-account" id="last-booking" type="button">View Last Saved Booking</button>
+
+                        <button
+                            class="change-account"
+                            id="change-account"
+                            type="button">
+                            Use a Different Account
+                        </button>
+
+                    </aside>
+
+                </div>
+
+
+                <!-- Confirmation Panel -->
+                <div
+                    id="confirmation-panel"
+                    class="form-panel confirmation-panel"
+                    hidden>
+
+
+                    <div class="success-icon">
+                        ✓
+                    </div>
+
+
+                    <p class="eyebrow">
+                        FINAL STEP
+                    </p>
+
+
+                    <h2>
+                        Your Booking Is <em>Confirmed!</em>
+                    </h2>
+
+
+                    <p>
+                        Thank you for choosing Lunara Hotel.
+                        Your demo booking has been saved to the server JSON file.
+                    </p>
+
+
+                    <!-- Confirmation Details -->
+                    <div
+                        class="confirmation-details"
+                        id="confirmation-details">
+                    </div>
+
+
+                    <!-- Confirmation Actions -->
+                    <div class="confirm-actions">
+
+                        <button
+                            class="btn btn-gold"
+                            id="print-booking"
+                            type="button">
+                            Print Confirmation
+                        </button>
+
+
+                        <a class="btn btn-dark" href="offers.html">
+                            Back to Offers
+                        </a>
+
+
+                        <button
+                            class="btn btn-light"
+                            id="new-booking"
+                            type="button">
+                            New Booking
+                        </button>
+
+                    </div>
+
+
+                    <p class="helper">
+                        This is not a real hotel reservation,
+                        and no confirmation email is sent.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="site-footer">
+
+        <div class="container footer-grid">
+
+
+            <!-- Footer About -->
+            <div>
+
+                <img
+                    class="footer-logo"
+                    src="assets/logo.svg"
+                    alt="Lunara Hotel">
+
+                <p>
+                    A new standard of elegance and comfort in Aqaba.
+                </p>
+
+            </div>
+
+
+            <!-- Quick Links -->
+            <div>
+
+                <h3>Quick Links</h3>
+
+                <a href="index.html">Home</a>
+
+                <a href="offers.html">Offers & Packages</a>
+
+                <a href="booking.html">Booking</a>
+
+            </div>
+
+
+            <!-- Contact -->
+            <div>
+
+                <h3>Contact Us</h3>
+
+                <p>Aqaba, Jordan</p>
+
+                <p>
+                    A demo website for an educational project
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Footer Bottom -->
+        <div class="container footer-bottom">
+
+            <span>
+                © <span class="year"></span>
+                Lunara Hotel. All rights reserved.
+            </span>
+
+            <span>
+                Educational demonstration website
+            </span>
+
+        </div>
+
+    </footer>
+
+
+    <!-- Toast Notification -->
+    <div
+        id="toast"
+        class="toast"
+        role="status"
+        aria-live="polite">
+    </div>
+
+
+
+
+</body>
+
+</html>
