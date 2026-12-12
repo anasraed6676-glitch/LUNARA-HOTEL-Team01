@@ -6,29 +6,54 @@ const PACKAGES = Object.freeze({
     family: { name: 'Family Package', price: 190 }
 });
 
+const USER_COOKIE = 'lunara_demo_user';
+const BOOKING_COOKIE = 'lunara_latest_booking';
+const COOKIE_DAYS = 7;
+
 const $ = (selector) => document.querySelector(selector);
 
 const formatMoney = (number) =>
     `${Number(number).toLocaleString('en-JO')} JOD`;
 
-// Send requests to the local Node.js server.
-async function apiRequest(path, method = 'GET', data) {
-    if (location.protocol === 'file:') {
-        throw new Error('Start the server and open http://127.0.0.1:3000 instead of opening the HTML file directly.');
-    }
-    let response;
-    try {
-        response = await fetch(path, {
-            method,
-            headers: { 'Content-Type': 'application/json' },
-            ...(data === undefined ? {} : { body: JSON.stringify(data) })
-        });
-    } catch {
-        throw new Error('Cannot reach the server. Make sure Node.js is running.');
-    }
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Request failed.');
-    return result;
+function setCookie(name, value, days = COOKIE_DAYS) {
+    const maxAge = Math.max(0, Math.round(days * 86400));
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie =
+        `${encodeURIComponent(name)}=${encodeURIComponent(value)}; ` +
+        `Max-Age=${maxAge}; Path=/; SameSite=Lax${secure}`;
+}
+
+function getCookie(name) {
+    const encodedName = `${encodeURIComponent(name)}=`;
+    const match = document.cookie
+        .split('; ')
+        .find((item) => item.startsWith(encodedName));
+
+    return match
+        ? decodeURIComponent(match.slice(encodedName.length))
+        : null;
+}
+
+function deleteCookie(name) {
+    setCookie(name, '', 0);
+}
+
+function writeCookieRecord(name, record) {
+    const fields = new URLSearchParams();
+
+    Object.entries(record).forEach(([key, value]) => {
+        fields.set(key, String(value ?? ''));
+    });
+
+    setCookie(name, fields.toString());
+}
+
+function readCookieRecord(name) {
+    const value = getCookie(name);
+
+    if (!value) return null;
+
+    return Object.fromEntries(new URLSearchParams(value));
 }
 
 function notify(message) {
@@ -163,11 +188,16 @@ function setupBooking() {
 
     /* USER INFORMATION */
 
-    let currentUser = null;
-    let currentBooking = null;
-
     function loadUser() {
-        return currentUser;
+
+        const user = readCookieRecord(USER_COOKIE);
+
+        return user &&
+            typeof user.name === 'string' &&
+            typeof user.email === 'string'
+            ? user
+            : null;
+
     }
 
 
@@ -302,7 +332,7 @@ function setupBooking() {
 
     /* REGISTRATION */
 
-    $('#register-form').addEventListener('submit', async (event) => {
+    $('#register-form').addEventListener('submit', (event) => {
 
         event.preventDefault();
 
@@ -336,16 +366,13 @@ function setupBooking() {
             );
         }
 
-        const button = $('#register-form button[type="submit"]');
-        button.disabled = true;
-        try {
-            const result = await apiRequest('/api/register', 'POST', { name, email, phone, password, confirm });
-            currentUser = result.user;
-            currentBooking = null;
-        } catch (error) {
-            return showError('#register-error', error.message);
-        } finally {
-            button.disabled = false;
+        writeCookieRecord(USER_COOKIE, { name, email, phone });
+
+        if (!loadUser()) {
+            return showError(
+                '#register-error',
+                'Could not save your details. Please enable browser cookies.'
+            );
         }
 
         $('#register-form').reset();
@@ -354,43 +381,6 @@ function setupBooking() {
 
         enterBooking();
 
-    });
-
-
-    // An existing account can sign in again after the server restarts.
-    function showLogin(show) {
-        $('#register-form').hidden = show;
-        $('#login-form').hidden = !show;
-        $('#show-login').hidden = show;
-        $('#show-register').hidden = !show;
-        $('#register-heading').textContent = show ? 'Sign In' : 'Create an Account';
-        showError('#register-error', '');
-        showError('#login-error', '');
-    }
-
-    $('#show-login').addEventListener('click', () => showLogin(true));
-    $('#show-register').addEventListener('click', () => showLogin(false));
-
-    $('#login-form').addEventListener('submit', async event => {
-        event.preventDefault();
-        showError('#login-error', '');
-        const button = $('#login-form button[type="submit"]');
-        button.disabled = true;
-        try {
-            const result = await apiRequest('/api/login', 'POST', {
-                email: $('#login-email').value.trim(),
-                password: $('#login-password').value
-            });
-            currentUser = result.user;
-            currentBooking = null;
-            $('#login-form').reset();
-            notify('Signed in successfully!');
-            enterBooking();
-        } catch (error) {
-            showError('#login-error', error.message);
-        } finally {
-            button.disabled = false;
-        }
     });
 
 
@@ -428,7 +418,7 @@ function setupBooking() {
 
     /* CONFIRM BOOKING */
 
-    $('#booking-form').addEventListener('submit', async (event) => {
+    $('#booking-form').addEventListener('submit', (event) => {
 
         event.preventDefault();
 
@@ -493,28 +483,53 @@ function setupBooking() {
 
         }
 
-        const button = $('#booking-form button[type="submit"]');
-        button.disabled = true;
-        try {
-            const result = await apiRequest('/api/bookings', 'POST', {
-                package: packageSelect.value,
-                checkIn: checkIn.value,
-                checkOut: checkOut.value,
-                rooms,
-                guests,
-                floor: floorSelect.value,
-                view: viewSelect.value,
-                requests: $('#special-requests').value.trim()
-            });
-            // Show confirmation only after the server has written database.json.
-            currentBooking = result.booking;
-        } catch (error) {
-            return showError('#booking-error', error.message);
-        } finally {
-            button.disabled = false;
+        const pricing = updateSummary();
+
+        const reference =
+            `LNR-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+
+
+        const booking = {
+
+            reference,
+
+            name: user.name,
+            email: user.email,
+
+            packageName: pkg.name,
+
+            checkIn: checkIn.value,
+            checkOut: checkOut.value,
+
+            nights,
+            rooms,
+            guests,
+
+            floor: pricing.floorName,
+            floorCharge: pricing.floorChargePerNight * nights,
+
+            view: pricing.viewName,
+            viewCharge: pricing.viewChargePerNight * nights,
+
+            total: pricing.total,
+
+            requests: $('#special-requests').value.trim(),
+
+            created: new Date().toISOString()
+
+        };
+
+
+        writeCookieRecord(BOOKING_COOKIE, booking);
+
+        if (!readCookieRecord(BOOKING_COOKIE)) {
+            return showError(
+                '#booking-error',
+                'Could not save your booking. Please enable browser cookies.'
+            );
         }
 
-        renderConfirmation(currentBooking);
+        renderConfirmation(booking);
 
         setStep(2);
 
@@ -597,7 +612,7 @@ function setupBooking() {
 
     function printBookingConfirmation() {
 
-        const booking = currentBooking;
+        const booking = readCookieRecord(BOOKING_COOKIE);
 
         if (!booking) {
             notify('No booking confirmation is available to print.');
@@ -985,7 +1000,7 @@ function setupBooking() {
 
                     });
 
-                </script>
+                <\\/script>
 
             </body>
 
@@ -1000,29 +1015,16 @@ function setupBooking() {
 
     /* CHANGE ACCOUNT */
 
-    $('#change-account').addEventListener('click', async () => {
-        try {
-            await apiRequest('/api/logout', 'POST', {});
-            currentUser = null;
-            currentBooking = null;
-            showLogin(false);
-            setStep(0);
-        } catch (error) {
-            notify(error.message);
-        }
-    });
+    $('#change-account').addEventListener('click', () => {
 
-    // Read the most recent booking belonging to the signed-in account.
-    $('#last-booking').addEventListener('click', async () => {
-        try {
-            const { bookings } = await apiRequest('/api/bookings');
-            if (!bookings.length) return notify('No saved bookings yet.');
-            currentBooking = bookings[bookings.length - 1];
-            renderConfirmation(currentBooking);
-            setStep(2);
-        } catch (error) {
-            notify(error.message);
-        }
+        if (!window.confirm(
+            'Remove your locally saved registration details and start with a new account?'
+        )) return;
+
+        deleteCookie(USER_COOKIE);
+
+        setStep(0);
+
     });
 
 
@@ -1047,13 +1049,7 @@ function setupBooking() {
     );
 
 
-    apiRequest('/api/me').then(result => {
-        currentUser = result.user;
-        enterBooking();
-    }).catch(error => {
-        setStep(0);
-        showError('#register-error', error.message);
-    });
+    enterBooking();
 
 }
 
