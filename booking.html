@@ -74,7 +74,7 @@
 
                 <p>
                     Create an account first, choose your stay details,
-                    and confirm your demo booking.
+                    select a demo payment method, and confirm your booking.
                 </p>
 
             </div>
@@ -103,8 +103,14 @@
 
                     <div class="step-line"></div>
 
+                    <div class="step" id="step-payment">
+                        <span>3</span> Payment
+                    </div>
+
+                    <div class="step-line"></div>
+
                     <div class="step" id="step-confirm">
-                        <span>3</span> Confirmation
+                        <span>4</span> Confirmation
                     </div>
 
                 </div>
@@ -136,6 +142,96 @@
 
                         <div class="field">
 
+                            <label for="reg-country">
+                                Country / Calling Code *
+                            </label>
+
+                            <select id="reg-country" name="country" required>
+                                <option value="+962" selected>🇯🇴 Jordan (+962)</option>
+                                <option value="+970">🇵🇸 Palestine (+970)</option>
+                                <option value="+966">🇸🇦 Saudi Arabia (+966)</option>
+                                <option value="+971">🇦🇪 United Arab Emirates (+971)</option>
+                                <option value="+965">🇰🇼 Kuwait (+965)</option>
+                                <option value="+974">🇶🇦 Qatar (+974)</option>
+                                <option value="+973">🇧🇭 Bahrain (+973)</option>
+                                <option value="+968">🇴🇲 Oman (+968)</option>
+                                <option value="+964">🇮🇶 Iraq (+964)</option>
+                                <option value="+963">🇸🇾 Syria (+963)</option>
+                                <option value="+961">🇱🇧 Lebanon (+961)</option>
+                                <option value="+20">🇪🇬 Egypt (+20)</option>
+                                <option value="+212">🇲🇦 Morocco (+212)</option>
+                                <option value="+213">🇩🇿 Algeria (+213)</option>
+                                <option value="+216">🇹🇳 Tunisia (+216)</option>
+                                <option value="+218">🇱🇾 Libya (+218)</option>
+                                <option value="+967">🇾🇪 Yemen (+967)</option>
+                                <option value="+1">🇺🇸 USA / Canada (+1)</option>
+                                <option value="+44">🇬🇧 United Kingdom (+44)</option>
+                                <option value="+90">🇹🇷 Turkey (+90)</option>
+                                <option value="+49">🇩🇪 Germany (+49)</option>
+                                <option value="+33">🇫🇷 France (+33)</option>
+                                <option value="+39">🇮🇹 Italy (+39)</option>
+                                <option value="+34">🇪🇸 Spain (+34)</option>
+                                <option value="+31">🇳🇱 Netherlands (+31)</option>
+                                <option value="+32">🇧🇪 Belgium (+32)</option>
+                                <option value="+46">🇸🇪 Sweden (+46)</option>
+                                <option value="+47">🇳🇴 Norway (+47)</option>
+                                <option value="+45">🇩🇰 Denmark (+45)</option>
+                                <option value="+41">🇨🇭 Switzerland (+41)</option>
+                                <option value="+43">🇦🇹 Austria (+43)</option>
+                                <option value="+30">🇬🇷 Greece (+30)</option>
+                                <option value="+357">🇨🇾 Cyprus (+357)</option>
+                                <option value="+7">🇷🇺 Russia / Kazakhstan (+7)</option>
+                                <option value="+380">🇺🇦 Ukraine (+380)</option>
+                                <option value="+40">🇷🇴 Romania (+40)</option>
+                                <option value="+48">🇵🇱 Poland (+48)</option>
+                                <option value="+91">🇮🇳 India (+91)</option>
+                                <option value="+92">🇵🇰 Pakistan (+92)</option>
+                                <option value="+880">🇧🇩 Bangladesh (+880)</option>
+                                <option value="+86">🇨🇳 China (+86)</option>
+                                <option value="+81">🇯🇵 Japan (+81)</option>
+                                <option value="+82">🇰🇷 South Korea (+82)</option>
+                                <option value="+62">🇮🇩 Indonesia (+62)</option>
+                                <option value="+60">🇲🇾 Malaysia (+60)</option>
+                                <option value="+65">🇸🇬 Singapore (+65)</option>
+                                <option value="+63">🇵🇭 Philippines (+63)</option>
+                                <option value="+66">🇹🇭 Thailand (+66)</option>
+                                <option value="+61">🇦🇺 Australia (+61)</option>
+                                <option value="+64">🇳🇿 New Zealand (+64)</option>
+                                <option value="+55">🇧🇷 Brazil (+55)</option>
+                                <option value="+52">🇲🇽 Mexico (+52)</option>
+                                <option value="+54">🇦🇷 Argentina (+54)</option>
+                                <option value="+27">🇿🇦 South Africa (+27)</option>
+                                <option value="+234">🇳🇬 Nigeria (+234)</option>
+                                <option value="+254">🇰🇪 Kenya (+254)</option>
+                                <option value="+251">🇪🇹 Ethiopia (+251)</option>
+                                <option value="+233">🇬🇭 Ghana (+233)</option>
+                                <option value="custom">🌍 Other calling code</option>
+                            </select>
+
+                        </div>
+
+
+                        <div class="field" id="custom-code-field" hidden>
+
+                            <label for="reg-custom-code">
+                                Calling Code *
+                            </label>
+
+                            <input
+                                id="reg-custom-code"
+                                name="custom-code"
+                                type="tel"
+                                placeholder="e.g., +358"
+                                pattern="\+[1-9][0-9]{0,3}"
+                                maxlength="5"
+                                inputmode="tel"
+                                title="Enter a calling code beginning with +, e.g. +358.">
+
+                        </div>
+
+
+                        <div class="field">
+
                             <label for="reg-name">
                                 Full Name *
                             </label>
@@ -147,6 +243,8 @@
                                 placeholder="e.g., Alex Smith"
                                 minlength="3"
                                 maxlength="70"
+                                pattern="[^0-9]{3,70}"
+                                title="Use letters only. Numbers are not allowed in the name."
                                 autocomplete="name"
                                 required>
 
@@ -164,6 +262,9 @@
                                 name="email"
                                 type="email"
                                 placeholder="name@example.com"
+                                maxlength="254"
+                                pattern="[A-Za-z0-9._%+\-]+@(gmail|yahoo)\.com"
+                                title="Use a valid Gmail or Yahoo address, e.g. anas6@gmail.com."
                                 autocomplete="email"
                                 required>
 
@@ -180,8 +281,11 @@
                                 id="reg-phone"
                                 name="phone"
                                 type="tel"
-                                placeholder="0791234567"
-                                pattern="[+]?[0-9\s-]{8,18}"
+                                placeholder="e.g., 0791234567"
+                                pattern="[0-9]{6,14}"
+                                title="Enter the local phone number using digits only. Choose the calling code separately."
+                                maxlength="14"
+                                inputmode="numeric"
                                 autocomplete="tel"
                                 required>
 
@@ -456,7 +560,7 @@
                                 <button
                                     class="btn btn-gold btn-wide"
                                     type="submit">
-                                    Confirm Demo Booking →
+                                    Continue to Payment →
                                 </button>
 
                             </div>
@@ -542,8 +646,8 @@
 
 
                         <p>
-                            Sample prices only. No actual payment
-                            or room availability check takes place.
+                            Sample prices only. Payments are simulated
+                            and room availability is not checked.
                         </p>
 
 
@@ -556,6 +660,73 @@
 
                     </aside>
 
+                </div>
+
+
+                <!-- Demo Payment Panel -->
+                <div id="payment-panel" class="form-panel payment-panel" hidden>
+                    <div class="panel-top">
+                        <p class="eyebrow">STEP THREE</p>
+                        <h2>Complete Your <em>Payment</em></h2>
+                        <p>Choose a payment method for your demo reservation.</p>
+                    </div>
+
+                    <div class="payment-amount">
+                        <div>
+                            <span>Reservation total</span>
+                            <strong id="payment-total">—</strong>
+                        </div>
+                        <span class="payment-demo-tag">DEMO ONLY</span>
+                    </div>
+
+                    <form id="payment-form" class="payment-form">
+                        <fieldset class="payment-methods">
+                            <legend>Payment method</legend>
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="visa" checked>
+                                <span><b>VISA</b><small>Demo credit card</small></span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="mastercard">
+                                <span><b>Mastercard</b><small>Demo credit card</small></span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="amex">
+                                <span><b>American Express</b><small>Demo credit card</small></span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="arrival">
+                                <span><b>Pay at Hotel</b><small>Payment on arrival</small></span>
+                            </label>
+                        </fieldset>
+
+                        <div id="demo-card-details">
+                            <div class="demo-card">
+                                <div class="demo-card-top">
+                                    <span class="card-chip" aria-hidden="true"></span>
+                                    <strong id="demo-card-brand">VISA</strong>
+                                </div>
+                                <div class="demo-card-number" id="demo-card-number">•••• •••• •••• 4242</div>
+                                <div class="demo-card-bottom">
+                                    <div><small>CARDHOLDER</small><b>DEMO GUEST</b></div>
+                                    <div><small>VALID THRU</small><b>12/29</b></div>
+                                </div>
+                            </div>
+                            <p class="payment-notice"><strong>Test card only.</strong> This card is supplied automatically. No real card number, expiry date, or security code is requested or stored, and no money will be charged.</p>
+                            <div class="field">
+                                <label for="payment-scenario">Demo payment result</label>
+                                <select id="payment-scenario">
+                                    <option value="approved">Approved (successful test)</option>
+                                    <option value="declined">Declined (failed test)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <p id="arrival-notice" class="payment-notice" hidden>No online payment is made. The booking will display the amount due on arrival (demo only).</p>
+                        <p id="payment-error" class="form-error" role="alert" hidden></p>
+                        <button class="btn btn-gold btn-wide" id="pay-button" type="submit">Simulate Payment & Confirm →</button>
+                        <button class="btn btn-light btn-wide" id="back-to-booking" type="button">← Back to Booking Details</button>
+                    </form>
                 </div>
 
 
