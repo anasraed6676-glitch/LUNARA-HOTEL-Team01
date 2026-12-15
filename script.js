@@ -23,37 +23,37 @@ function setCookie(name, value, days = COOKIE_DAYS) {
         `Max-Age=${maxAge}; Path=/; SameSite=Lax${secure}`;
 }
 
-function getCookie(name) {
-    const encodedName = `${encodeURIComponent(name)}=`;
-    const match = document.cookie
-        .split('; ')
-        .find((item) => item.startsWith(encodedName));
+function readCookieRecord(name) {
+    try {
+        const prefix = `${encodeURIComponent(name)}=`;
+        const cookie = document.cookie.split(';').map((item) => item.trim())
+            .find((item) => item.startsWith(prefix));
+        return cookie
+            ? Object.fromEntries(new URLSearchParams(decodeURIComponent(cookie.slice(prefix.length))))
+            : null;
+    } catch {
+        return null;
+    }
+}
 
-    return match
-        ? decodeURIComponent(match.slice(encodedName.length))
-        : null;
+function writeCookieRecord(name, record) {
+    try {
+        const fields = new URLSearchParams();
+        Object.entries(record).forEach(([key, value]) => {
+            fields.set(key, String(value ?? ''));
+        });
+        setCookie(name, fields.toString());
+        const saved = readCookieRecord(name);
+        return !!saved && Object.entries(record).every(
+            ([key, value]) => saved[key] === String(value ?? '')
+        );
+    } catch {
+        return false;
+    }
 }
 
 function deleteCookie(name) {
     setCookie(name, '', 0);
-}
-
-function writeCookieRecord(name, record) {
-    const fields = new URLSearchParams();
-
-    Object.entries(record).forEach(([key, value]) => {
-        fields.set(key, String(value ?? ''));
-    });
-
-    setCookie(name, fields.toString());
-}
-
-function readCookieRecord(name) {
-    const value = getCookie(name);
-
-    if (!value) return null;
-
-    return Object.fromEntries(new URLSearchParams(value));
 }
 
 function notify(message) {
@@ -108,6 +108,47 @@ function showError(selector, message) {
 }
 
 
+/* REGISTRATION VALIDATION */
+
+function isValidEmail(email) {
+    // The demonstration accepts complete Gmail or Yahoo addresses only.
+    const emailPattern = /^[a-z0-9](?:[a-z0-9._%+\-]{0,62}[a-z0-9])?@(gmail|yahoo)\.com$/i;
+    return email.length <= 254 && emailPattern.test(email);
+}
+
+function isValidName(name) {
+    // Accept Arabic or English letters, spaces, apostrophes and hyphens; reject numbers.
+    const namePattern = /^[A-Za-z\u0600-\u06FF]+(?:[ '\-][A-Za-z\u0600-\u06FF]+)*$/u;
+    return name.length >= 3 && name.length <= 70 && namePattern.test(name);
+}
+
+function isValidPhone(phone) {
+    // Generic E.164-style international number: + followed by 8–15 digits.
+    return /^\+[1-9][0-9]{7,14}$/.test(phone);
+}
+
+function buildInternationalPhone(countryCode, localNumber) {
+    if (!/^\+[1-9][0-9]{0,3}$/.test(countryCode)) return null;
+    if (!/^[0-9]{6,14}$/.test(localNumber)) return null;
+
+    let nationalNumber = localNumber;
+    if (countryCode === '+962') {
+        // Jordan: accept 0791234567 or 791234567 after choosing +962.
+        if (/^07[789][0-9]{7}$/.test(nationalNumber)) {
+            nationalNumber = nationalNumber.slice(1);
+        } else if (!/^7[789][0-9]{7}$/.test(nationalNumber)) {
+            return null;
+        }
+    } else if (nationalNumber.startsWith('0')) {
+        // Remove the common domestic trunk zero when a country code is selected.
+        nationalNumber = nationalNumber.replace(/^0+/, '');
+    }
+
+    const fullNumber = countryCode + nationalNumber;
+    return isValidPhone(fullNumber) ? fullNumber : null;
+}
+
+
 /* GLOBAL FUNCTIONS */
 
 function setupGlobal() {
@@ -139,7 +180,12 @@ function setupBooking() {
 
     const registerPanel = $('#register-panel');
     const bookingPanel = $('#booking-panel');
+    const paymentPanel = $('#payment-panel');
     const confirmationPanel = $('#confirmation-panel');
+    let pendingBooking = null;
+    const countrySelect = $('#reg-country');
+    const customCodeField = $('#custom-code-field');
+    const customCodeInput = $('#reg-custom-code');
 
     const packageSelect = $('#book-package');
     const checkIn = $('#check-in');
@@ -170,7 +216,7 @@ function setupBooking() {
 
     function setStep(step) {
 
-        ['register', 'reserve', 'confirm'].forEach((name, index) => {
+        ['register', 'reserve', 'payment', 'confirm'].forEach((name, index) => {
 
             const node = $(`#step-${name}`);
 
@@ -181,7 +227,8 @@ function setupBooking() {
 
         registerPanel.hidden = step !== 0;
         bookingPanel.hidden = step !== 1;
-        confirmationPanel.hidden = step !== 2;
+        paymentPanel.hidden = step !== 2;
+        confirmationPanel.hidden = step !== 3;
 
     }
 
@@ -194,7 +241,10 @@ function setupBooking() {
 
         return user &&
             typeof user.name === 'string' &&
-            typeof user.email === 'string'
+            typeof user.email === 'string' &&
+            typeof user.phone === 'string' &&
+            isValidEmail(user.email) &&
+            isValidPhone(user.phone)
             ? user
             : null;
 
@@ -332,6 +382,16 @@ function setupBooking() {
 
     /* REGISTRATION */
 
+    function updateCountryCodeField() {
+        const usesCustomCode = countrySelect.value === 'custom';
+        customCodeField.hidden = !usesCustomCode;
+        customCodeInput.required = usesCustomCode;
+        if (!usesCustomCode) customCodeInput.value = '';
+    }
+
+    countrySelect.addEventListener('change', updateCountryCodeField);
+    updateCountryCodeField();
+
     $('#register-form').addEventListener('submit', (event) => {
 
         event.preventDefault();
@@ -340,15 +400,36 @@ function setupBooking() {
 
         const name = $('#reg-name').value.trim();
         const email = $('#reg-email').value.trim().toLowerCase();
-        const phone = $('#reg-phone').value.trim();
+        const localPhone = $('#reg-phone').value.trim();
+        const countryCode = countrySelect.value === 'custom'
+            ? customCodeInput.value.trim()
+            : countrySelect.value;
+        const phone = buildInternationalPhone(countryCode, localPhone);
 
         const password = $('#reg-password').value;
         const confirm = $('#reg-confirm').value;
 
-        if (name.length < 3) {
+        if (!isValidName(name)) {
+            $('#reg-name').focus();
             return showError(
                 '#register-error',
-                'Your name must contain at least 3 characters.'
+                'Enter a valid name using letters only. Numbers and symbols are not allowed.'
+            );
+        }
+
+        if (!isValidEmail(email)) {
+            $('#reg-email').focus();
+            return showError(
+                '#register-error',
+                'Enter a valid Gmail or Yahoo address, such as anas6@gmail.com.'
+            );
+        }
+
+        if (!phone) {
+            $('#reg-phone').focus();
+            return showError(
+                '#register-error',
+                'Choose the correct country code and enter a valid local phone number using digits only.'
             );
         }
 
@@ -366,12 +447,10 @@ function setupBooking() {
             );
         }
 
-        writeCookieRecord(USER_COOKIE, { name, email, phone });
-
-        if (!loadUser()) {
+        if (!writeCookieRecord(USER_COOKIE, { name, email, phone })) {
             return showError(
                 '#register-error',
-                'Could not save your details. Please enable browser cookies.'
+                'Could not save your details. Enable browser cookies and open the site through HTTP or HTTPS.'
             );
         }
 
@@ -416,7 +495,7 @@ function setupBooking() {
     });
 
 
-    /* CONFIRM BOOKING */
+    /* PREPARE BOOKING FOR PAYMENT */
 
     $('#booking-form').addEventListener('submit', (event) => {
 
@@ -489,12 +568,13 @@ function setupBooking() {
             `LNR-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 
 
-        const booking = {
+        pendingBooking = {
 
             reference,
 
             name: user.name,
             email: user.email,
+            phone: user.phone,
 
             packageName: pkg.name,
 
@@ -520,26 +600,83 @@ function setupBooking() {
         };
 
 
-        writeCookieRecord(BOOKING_COOKIE, booking);
+        $('#payment-total').textContent = formatMoney(pendingBooking.total);
+        $('#payment-form').reset();
+        updatePaymentMethod();
+        setStep(2);
+        paymentPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
-        if (!readCookieRecord(BOOKING_COOKIE)) {
-            return showError(
-                '#booking-error',
-                'Could not save your booking. Please enable browser cookies.'
-            );
+    /* DEMO PAYMENT — NO REAL CARD DETAILS OR CHARGES */
+
+    const PAYMENT_METHODS = Object.freeze({
+        visa: 'Visa (demo)',
+        mastercard: 'Mastercard (demo)',
+        amex: 'American Express (demo)',
+        arrival: 'Pay at hotel (demo)'
+    });
+
+    function selectedPaymentMethod() {
+        return $('#payment-form input[name="payment-method"]:checked')?.value;
+    }
+
+    function updatePaymentMethod() {
+        const method = selectedPaymentMethod();
+        const arrival = method === 'arrival';
+        $('#demo-card-details').hidden = arrival;
+        $('#arrival-notice').hidden = !arrival;
+        const cardDisplay = {
+            visa: ['VISA', '•••• •••• •••• 4242'],
+            mastercard: ['Mastercard', '•••• •••• •••• 4444'],
+            amex: ['AMERICAN EXPRESS', '•••• •••••• •0005']
+        };
+        const [brand, number] = cardDisplay[method] || cardDisplay.visa;
+        $('#demo-card-brand').textContent = brand;
+        $('#demo-card-number').textContent = number;
+        $('#pay-button').textContent = arrival
+            ? 'Confirm Booking — Pay at Hotel →'
+            : 'Simulate Payment & Confirm →';
+        showError('#payment-error', '');
+    }
+
+    $('#payment-form').addEventListener('change', updatePaymentMethod);
+
+    $('#back-to-booking').addEventListener('click', () => {
+        pendingBooking = null;
+        showError('#payment-error', '');
+        setStep(1);
+        bookingPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    $('#payment-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        showError('#payment-error', '');
+        const method = selectedPaymentMethod();
+
+        if (!pendingBooking || !Object.hasOwn(PAYMENT_METHODS, method)) {
+            return showError('#payment-error', 'Please return to booking details and choose a payment method.');
+        }
+        if (method !== 'arrival' && $('#payment-scenario').value !== 'approved') {
+            return showError('#payment-error', 'Demo payment declined. Choose the approved test result or pay at the hotel to continue.');
         }
 
+        const booking = {
+            ...pendingBooking,
+            paymentMethod: PAYMENT_METHODS[method],
+            paymentStatus: method === 'arrival' ? 'Due on arrival (demo)' : 'Approved (demo)',
+            transactionId: method === 'arrival' ? 'Not applicable' :
+                `DEMO-${pendingBooking.reference.replace(/^LNR-/, '')}`
+        };
+
+        if (!writeCookieRecord(BOOKING_COOKIE, booking)) {
+            return showError('#payment-error', 'Could not save your booking. Enable cookies or shorten your special requests.');
+        }
+
+        pendingBooking = null;
         renderConfirmation(booking);
-
-        setStep(2);
-
-        window.scrollTo({
-            top: 280,
-            behavior: 'smooth'
-        });
-
+        setStep(3);
+        confirmationPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         notify('Demo booking confirmed successfully.');
-
     });
 
 
@@ -551,6 +688,7 @@ function setupBooking() {
 
             ['Booking Reference', booking.reference],
             ['Guest Name', booking.name],
+            ['Phone Number', booking.phone],
             ['Package', booking.packageName],
 
             ['Check-in', booking.checkIn],
@@ -566,7 +704,10 @@ function setupBooking() {
             ['Room View', booking.view],
             ['View Charge', formatMoney(booking.viewCharge)],
 
-            ['Total', formatMoney(booking.total)]
+            ['Total', formatMoney(booking.total)],
+            ['Payment Method', booking.paymentMethod],
+            ['Payment Status', booking.paymentStatus],
+            ['Demo Transaction ID', booking.transactionId]
 
         ];
 
@@ -643,6 +784,7 @@ function setupBooking() {
             ['Booking Reference', booking.reference],
             ['Guest Name', booking.name],
             ['Email Address', booking.email],
+            ['Phone Number', booking.phone || 'Not recorded'],
 
             ['Package', booking.packageName],
 
@@ -657,7 +799,10 @@ function setupBooking() {
             ['Floor Charge', formatMoney(booking.floorCharge || 0)],
 
             ['Room View', booking.view || 'No View'],
-            ['View Charge', formatMoney(booking.viewCharge || 0)]
+            ['View Charge', formatMoney(booking.viewCharge || 0)],
+            ['Payment Method', booking.paymentMethod || 'Not recorded'],
+            ['Payment Status', booking.paymentStatus || 'Not recorded'],
+            ['Demo Transaction ID', booking.transactionId || 'Not applicable']
 
         ];
 
@@ -961,7 +1106,7 @@ function setupBooking() {
                             Educational demonstration only.
                             This document is a sample booking confirmation
                             and is not a valid hotel reservation,
-                            payment receipt, or proof of confirmed
+                            real payment receipt, or proof of confirmed
                             room availability.
 
                         </div>
@@ -1022,6 +1167,8 @@ function setupBooking() {
         )) return;
 
         deleteCookie(USER_COOKIE);
+        deleteCookie(BOOKING_COOKIE);
+        pendingBooking = null;
 
         setStep(0);
 
@@ -1032,6 +1179,7 @@ function setupBooking() {
 
     $('#new-booking').addEventListener('click', () => {
 
+        pendingBooking = null;
         $('#booking-form').reset();
 
         initializeDates();
