@@ -151,7 +151,7 @@ function buildInternationalPhone(countryCode, localNumber) {
 
 /* GLOBAL FUNCTIONS */
 
-function setupGlobal() {
+function setupMenuAndYear() {
 
     document.querySelectorAll('.year').forEach((el) => {
         el.textContent = new Date().getFullYear();
@@ -174,7 +174,7 @@ function setupGlobal() {
 
 /* BOOKING PAGE */
 
-function setupBooking() {
+function setupBookingPage() {
 
     if (document.body.dataset.page !== 'booking') return;
 
@@ -205,16 +205,16 @@ function setupBooking() {
     };
 
     const params = new URLSearchParams(location.search);
-    const chosen = params.get('package');
+    const packageFromUrl = params.get('package');
 
-    if (Object.hasOwn(PACKAGES, chosen)) {
-        packageSelect.value = chosen;
+    if (Object.hasOwn(PACKAGES, packageFromUrl)) {
+        packageSelect.value = packageFromUrl;
     }
 
 
     /* BOOKING STEPS */
 
-    function setStep(step) {
+    function showBookingStep(step) {
 
         ['register', 'reserve', 'payment', 'confirm'].forEach((name, index) => {
 
@@ -235,7 +235,7 @@ function setupBooking() {
 
     /* USER INFORMATION */
 
-    function loadUser() {
+    function getSavedGuest() {
 
         const user = readCookieRecord(USER_COOKIE);
 
@@ -253,11 +253,11 @@ function setupBooking() {
 
     /* PRICE CALCULATION */
 
-    function updateSummary() {
+    function updateBookingSummary() {
 
-        const pkg = PACKAGES[packageSelect.value];
+        const selectedPackage = PACKAGES[packageSelect.value];
 
-        if (!pkg) return null;
+        if (!selectedPackage) return null;
 
         const nights = nightsBetween(checkIn.value, checkOut.value);
 
@@ -292,15 +292,15 @@ function setupBooking() {
         const viewChargePerNight = viewPrice * rooms;
 
         const total =
-            (pkg.price + floorPrice + viewPrice) *
+            (selectedPackage.price + floorPrice + viewPrice) *
             rooms *
             nights;
 
 
-        $('#summary-package').textContent = pkg.name;
+        $('#summary-package').textContent = selectedPackage.name;
 
         $('#summary-night-price').textContent =
-            formatMoney(pkg.price);
+            formatMoney(selectedPackage.price);
 
         $('#summary-nights').textContent =
             nights > 0 ? String(nights) : '—';
@@ -338,7 +338,7 @@ function setupBooking() {
 
     /* DATE INITIALIZATION */
 
-    function initializeDates() {
+    function setDefaultDates() {
 
         const today = localDateISO(new Date());
 
@@ -359,23 +359,23 @@ function setupBooking() {
 
     /* ENTER BOOKING */
 
-    function enterBooking() {
+    function showBookingForm() {
 
-        const user = loadUser();
+        const user = getSavedGuest();
 
         if (!user) {
-            setStep(0);
+            showBookingStep(0);
             return;
         }
 
         $('#welcome-message').textContent =
             `Welcome, ${user.name}! Select the dates for your stay.`;
 
-        initializeDates();
+        setDefaultDates();
 
-        updateSummary();
+        updateBookingSummary();
 
-        setStep(1);
+        showBookingStep(1);
 
     }
 
@@ -407,7 +407,7 @@ function setupBooking() {
         const phone = buildInternationalPhone(countryCode, localPhone);
 
         const password = $('#reg-password').value;
-        const confirm = $('#reg-confirm').value;
+        const confirmPassword = $('#reg-confirm').value;
 
         if (!isValidName(name)) {
             $('#reg-name').focus();
@@ -440,7 +440,7 @@ function setupBooking() {
             );
         }
 
-        if (password !== confirm) {
+        if (password !== confirmPassword) {
             return showError(
                 '#register-error',
                 'Passwords do not match.'
@@ -458,7 +458,7 @@ function setupBooking() {
 
         notify('Registration completed successfully!');
 
-        enterBooking();
+        showBookingForm();
 
     });
 
@@ -488,7 +488,7 @@ function setupBooking() {
 
             }
 
-            updateSummary();
+            updateBookingSummary();
 
         });
 
@@ -503,11 +503,11 @@ function setupBooking() {
 
         showError('#booking-error', '');
 
-        const user = loadUser();
+        const user = getSavedGuest();
 
         if (!user) {
 
-            setStep(0);
+            showBookingStep(0);
 
             return notify('Please register before booking.');
 
@@ -551,9 +551,9 @@ function setupBooking() {
 
         }
 
-        const pkg = PACKAGES[packageSelect.value];
+        const selectedPackage = PACKAGES[packageSelect.value];
 
-        if (!pkg) {
+        if (!selectedPackage) {
 
             return showError(
                 '#booking-error',
@@ -562,7 +562,7 @@ function setupBooking() {
 
         }
 
-        const pricing = updateSummary();
+        const pricing = updateBookingSummary();
 
         const reference =
             `LNR-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -576,7 +576,7 @@ function setupBooking() {
             email: user.email,
             phone: user.phone,
 
-            packageName: pkg.name,
+            packageName: selectedPackage.name,
 
             checkIn: checkIn.value,
             checkOut: checkOut.value,
@@ -603,7 +603,7 @@ function setupBooking() {
         $('#payment-total').textContent = formatMoney(pendingBooking.total);
         $('#payment-form').reset();
         updatePaymentMethod();
-        setStep(2);
+        showBookingStep(2);
         paymentPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
@@ -616,15 +616,15 @@ function setupBooking() {
         arrival: 'Pay at hotel (demo)'
     });
 
-    function selectedPaymentMethod() {
+    function getPaymentMethod() {
         return $('#payment-form input[name="payment-method"]:checked')?.value;
     }
 
     function updatePaymentMethod() {
-        const method = selectedPaymentMethod();
-        const arrival = method === 'arrival';
-        $('#demo-card-details').hidden = arrival;
-        $('#arrival-notice').hidden = !arrival;
+        const method = getPaymentMethod();
+        const payAtHotel = method === 'arrival';
+        $('#demo-card-details').hidden = payAtHotel;
+        $('#arrival-notice').hidden = !payAtHotel;
         const cardDisplay = {
             visa: ['VISA', '•••• •••• •••• 4242'],
             mastercard: ['Mastercard', '•••• •••• •••• 4444'],
@@ -633,7 +633,7 @@ function setupBooking() {
         const [brand, number] = cardDisplay[method] || cardDisplay.visa;
         $('#demo-card-brand').textContent = brand;
         $('#demo-card-number').textContent = number;
-        $('#pay-button').textContent = arrival
+        $('#pay-button').textContent = payAtHotel
             ? 'Confirm Booking — Pay at Hotel →'
             : 'Simulate Payment & Confirm →';
         showError('#payment-error', '');
@@ -644,14 +644,14 @@ function setupBooking() {
     $('#back-to-booking').addEventListener('click', () => {
         pendingBooking = null;
         showError('#payment-error', '');
-        setStep(1);
+        showBookingStep(1);
         bookingPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
     $('#payment-form').addEventListener('submit', (event) => {
         event.preventDefault();
         showError('#payment-error', '');
-        const method = selectedPaymentMethod();
+        const method = getPaymentMethod();
 
         if (!pendingBooking || !Object.hasOwn(PAYMENT_METHODS, method)) {
             return showError('#payment-error', 'Please return to booking details and choose a payment method.');
@@ -674,7 +674,7 @@ function setupBooking() {
 
         pendingBooking = null;
         renderConfirmation(booking);
-        setStep(3);
+        showBookingStep(3);
         confirmationPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         notify('Demo booking confirmed successfully.');
     });
@@ -1170,7 +1170,7 @@ function setupBooking() {
         deleteCookie(BOOKING_COOKIE);
         pendingBooking = null;
 
-        setStep(0);
+        showBookingStep(0);
 
     });
 
@@ -1182,9 +1182,9 @@ function setupBooking() {
         pendingBooking = null;
         $('#booking-form').reset();
 
-        initializeDates();
+        setDefaultDates();
 
-        enterBooking();
+        showBookingForm();
 
     });
 
@@ -1197,7 +1197,7 @@ function setupBooking() {
     );
 
 
-    enterBooking();
+    showBookingForm();
 
 }
 
@@ -1206,8 +1206,8 @@ function setupBooking() {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    setupGlobal();
+    setupMenuAndYear();
 
-    setupBooking();
+    setupBookingPage();
 
 });
